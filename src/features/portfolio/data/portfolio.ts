@@ -14,8 +14,13 @@ export type Skill = {
 export type Experience = {
   role: string;
   company: string;
+  employment: string;
+  location: string;
   period: string;
-  summary: string;
+  branch: string;
+  commit: string;
+  highlights: string[];
+  project?: string;
   stack: string[];
   diff: {
     files: string;
@@ -79,21 +84,111 @@ export const skills: Skill[] = [
 export const experiences: Experience[] = [
   {
     role: "Tech Lead Mobile",
-    company: "Mobile Engineering",
-    period: "2025-11 - Present",
-    summary:
-      "Leading mobile app development for iOS and Android with Flutter, focusing on maintainable architecture, reusable modules, code quality, and smooth collaboration across product and engineering.",
-    stack: ["Flutter", "Dart", "Clean Architecture", "iOS", "Android", "Git"],
-    diff: { files: "12 modules refined", insertions: "+5 years experience", deletions: "-legacy friction" },
+    company: "Mirae Asset Sekuritas Indonesia",
+    employment: "Full-time",
+    location: "Jakarta, Indonesia · On-site",
+    period: "2025-12 - Present",
+    branch: "lead-mobile",
+    commit: "a1b2ca1",
+    highlights: [
+      "Leading mobile engineering for M-STOCK across iOS and Android.",
+      "Driving Flutter monorepo structure with Melos to improve scalability, modularity, and maintainability.",
+      "Supporting frequent business and campaign releases with faster delivery cycles.",
+    ],
+    project: "M-STOCK App (Android & iOS)",
+    stack: ["Flutter", "Dart", "Melos", "Monorepo", "iOS", "Android"],
+    diff: { files: "8 modules changed", insertions: "+120 insertions", deletions: "-18 deletions" },
   },
   {
-    role: "Flutter Developer",
-    company: "Selected Mobile Projects",
-    period: "2021 - 2025",
-    summary:
-      "Developed production mobile applications with responsive UI, API integration, state management, and release workflows for Android and iOS.",
-    stack: ["Flutter", "Dart", "REST API", "Firebase", "Play Store", "App Store"],
-    diff: { files: "5 apps shipped", insertions: "+mobile features", deletions: "-unstable flows" },
+    role: "Senior Mobile Developer",
+    company: "Mirae Asset Sekuritas Indonesia",
+    employment: "Full-time",
+    location: "Jakarta, Indonesia · On-site",
+    period: "2024-06 - 2025-12",
+    branch: "senior-mobile",
+    commit: "a1b2ca2",
+    highlights: [
+      "Initiated and developed Flutter monorepo architecture for scalable mobile projects.",
+      "Built MAIA, a robo-trading style feature for advanced stock trading use cases.",
+      "Implemented TradingView integration on mobile for richer charting and technical analysis.",
+      "Refactored large modules into reusable core, design system, and feature packages.",
+      "Improved performance and UI responsiveness across key flows up to 60 FPS.",
+    ],
+    project: "M-STOCK App (Android & iOS)",
+    stack: ["Flutter", "Dart", "TradingView", "Clean Architecture", "Firebase", "Git"],
+    diff: { files: "12 packages changed", insertions: "+180 insertions", deletions: "-42 deletions" },
+  },
+  {
+    role: "Mobile Developer",
+    company: "Bagubagu Studio",
+    employment: "Full-time",
+    location: "Jakarta, Indonesia · Hybrid",
+    period: "2023-05 - 2024-06",
+    branch: "mobile-dev",
+    commit: "a1b2ca3",
+    highlights: [
+      "Continued Bagubagu mobile application project for SWAP Energi Indonesia.",
+      "Migrated old code structure to the latest version and revamped UI flows.",
+      "Implemented maps, Firebase Crashlytics, push notifications, and release workflows.",
+      "Designed BLoC implementation with Freezed for model, state management, and assets.",
+    ],
+    project: "Cocoride Apps (iOS & Android)",
+    stack: ["Flutter", "Dart", "BLoC", "Freezed", "Firebase", "Google Maps", "Codemagic"],
+    diff: { files: "9 flows shipped", insertions: "+140 insertions", deletions: "-24 deletions" },
+  },
+  {
+    role: "Mobile Developer",
+    company: "CUiT Indonesia",
+    employment: "Full-time",
+    location: "Jakarta, Indonesia · Hybrid",
+    period: "2022-05 - 2023-04",
+    branch: "feature-mobile",
+    commit: "a1b2ca4",
+    highlights: [
+      "Continued Volantis mobile application project for CUiT Indonesia.",
+      "Built features, maintained code, fixed bugs, and improved mobile UI experience.",
+      "Applied clean architecture practices through agile product development.",
+      "Collaborated with engineering team on feature planning and delivery.",
+    ],
+    project: "CUiT App, Buzzco App, CAMP App (iOS & Android)",
+    stack: ["Flutter", "Dart", "Clean Architecture", "Agile", "iOS", "Android"],
+    diff: { files: "7 apps maintained", insertions: "+110 insertions", deletions: "-28 deletions" },
+  },
+  {
+    role: "Mobile Developer",
+    company: "Volantis Technology",
+    employment: "Full-time",
+    location: "Jakarta, Indonesia · Remote",
+    period: "2022-08 - 2023-02",
+    branch: "remote-mobile",
+    commit: "a1b2ca5",
+    highlights: [
+      "Built mobile features, maintained code, and handled bug fixing.",
+      "Implemented best practices and clean architecture code.",
+      "Developed Flutter applications for Android and iOS.",
+      "Worked with agile product development methods.",
+    ],
+    project: "CUiT Apps (iOS & Android)",
+    stack: ["Flutter", "Dart", "Clean Architecture", "Agile", "iOS", "Android"],
+    diff: { files: "5 features changed", insertions: "+90 insertions", deletions: "-19 deletions" },
+  },
+  {
+    role: "IT Staff",
+    company: "PT Erdikha Elit Sekuritas",
+    employment: "Full-time",
+    location: "Jakarta, Indonesia · On-site",
+    period: "2021-11 - 2022-07",
+    branch: "it-support",
+    commit: "a1b2ca6",
+    highlights: [
+      "Discussed UI/UX flows with teams and sliced designs into mobile app screens.",
+      "Developed Flutter applications for Android and iOS.",
+      "Performed manual QA testing and release support.",
+      "Troubleshot and supported PC users across daily operations.",
+    ],
+    project: "Elit MTrading App (iOS & Android)",
+    stack: ["Flutter", "Dart", "UI Slicing", "QA Manual", "IT Support"],
+    diff: { files: "6 screens changed", insertions: "+75 insertions", deletions: "-12 deletions" },
   },
 ];
 

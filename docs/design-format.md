@@ -115,6 +115,13 @@ Mobile:
 
 ## Experience Format
 
+- Heading memakai command `$ git log --stat --oneline`.
+- Riwayat kerja tampil sebagai timeline vertikal dengan garis tengah, marker commit, date pill, dan kartu commit bergaya terminal.
+- Kartu career berisi commit hash, branch pill, company label, role, company, employment type, location, bullet highlights, project, stack badge, dan diff footer.
+- Konten LinkedIn diringkas menjadi poin berdampak; jangan menempelkan seluruh deskripsi panjang jika membuat kartu terlalu tinggi.
+- Desktop menggunakan pola alternating left/right seperti referensi Abdul.
+- Mobile menjadi satu kolom dengan garis timeline di kiri.
+
 Desktop:
 
 - Timeline vertikal di tengah.

@@ -61,10 +61,6 @@ export function ContactSection() {
           <button type="submit">Send Message</button>
         </form>
       </div>
-      <footer className="site-footer">
-        <strong>&lt;/&gt; {profile.fullName} | Software Engineer</strong>
-        <span>Built with Next.js, TypeScript and Tailwind CSS</span>
-      </footer>
     </section>
   );
 }

@@ -142,6 +142,8 @@ Mobile:
 
 ## Projects Format
 
+- Tidak memakai sidebar/menu `Repositories`; tampilkan langsung pinned project cards.
+- Project card boleh memakai mockup image asli dari project, ditampilkan sebagai preview 16:9 di bagian atas kartu.
 Desktop:
 
 - Layout dua area.

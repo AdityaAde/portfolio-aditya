@@ -32,6 +32,7 @@ export type Experience = {
 export type Project = {
   name: string;
   description: string;
+  image?: string;
   stack: string[];
   language: string;
   stats: string;
@@ -194,43 +195,39 @@ export const experiences: Experience[] = [
 
 export const projects: Project[] = [
   {
-    name: "Mobile Project 01",
+    name: "M-STOCK",
     description:
-      "Project detail akan ditambahkan nanti: tujuan aplikasi, fitur utama, role, stack, dan hasil yang dicapai.",
-    stack: ["Flutter", "Dart", "iOS", "Android"],
+      "Investment and stock trading mobile app with portfolio tracking, market commentary, running trade, order flow, forum, and chart-focused trading experiences.",
+    image: "/mockups/mstock-clean-card-v2.png",
+    stack: ["Flutter", "Dart", "Melos", "TradingView", "Firebase", "Clean Architecture"],
     language: "Flutter",
-    stats: "Coming soon",
+    stats: "Investment App",
   },
   {
-    name: "Mobile Project 02",
+    name: "Cocoride",
     description:
-      "Project detail akan ditambahkan nanti: tujuan aplikasi, fitur utama, role, stack, dan hasil yang dicapai.",
-    stack: ["Flutter", "Dart", "Clean Architecture"],
+      "E-motorcycle rental and booking mobile app with rental calendar, ride selection, payment method management, booking summary, and motorcycle detail flows.",
+    image: "/mockups/cocoride-clean-card.png",
+    stack: ["Flutter", "Dart", "BLoC", "Freezed", "Firebase", "Google Maps", "Codemagic"],
     language: "Flutter",
-    stats: "Coming soon",
+    stats: "Rental App",
   },
   {
-    name: "Mobile Project 03",
+    name: "CUiT",
     description:
-      "Project detail akan ditambahkan nanti: tujuan aplikasi, fitur utama, role, stack, dan hasil yang dicapai.",
-    stack: ["Flutter", "REST API", "Firebase"],
+      "Creator campaign mobile app with short-video feed, content discovery, creator profile, campaign tasks, campaign dashboard, and wallet withdrawal flows.",
+    image: "/mockups/social-campaign-mockup-showcase.png",
+    stack: ["Flutter", "Dart", "BLoC", "Firebase", "REST API"],
     language: "Flutter",
-    stats: "Coming soon",
+    stats: "Campaign App",
   },
   {
-    name: "Mobile Project 04",
+    name: "Elit MTrading",
     description:
-      "Project detail akan ditambahkan nanti: tujuan aplikasi, fitur utama, role, stack, dan hasil yang dicapai.",
-    stack: ["Flutter", "State Management", "API"],
+      "Trading mobile app for PT Erdikha Elit Sekuritas with account onboarding, portfolio monitoring, buy/sell order flows, and market dashboard experiences.",
+    image: "/mockups/elit-mtrading-mockup-showcase.png",
+    stack: ["Flutter", "Dart", "Dio", "BLoC", "iOS", "Android"],
     language: "Flutter",
-    stats: "Coming soon",
-  },
-  {
-    name: "Mobile Project 05",
-    description:
-      "Project detail akan ditambahkan nanti: tujuan aplikasi, fitur utama, role, stack, dan hasil yang dicapai.",
-    stack: ["Flutter", "Dart", "Release"],
-    language: "Flutter",
-    stats: "Coming soon",
+    stats: "Trading App",
   },
 ];

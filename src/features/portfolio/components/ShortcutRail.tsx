@@ -16,27 +16,41 @@ const shortcutScrollOffsets: Record<string, number> = {
   skills: 72,
 };
 
+const getShortcutId = (href: string) => href.replace("#", "");
+
+const getActiveSectionId = (sections: HTMLElement[]) => {
+  if (!sections.length) {
+    return undefined;
+  }
+
+  const scrollAnchor = window.scrollY + window.innerHeight * 0.46;
+  let activeSectionId = sections[0].id;
+
+  for (const section of sections) {
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+
+    if (sectionTop <= scrollAnchor) {
+      activeSectionId = section.id;
+    }
+  }
+
+  return activeSectionId;
+};
+
 export function ShortcutRail() {
   const [activeId, setActiveId] = useState("home");
 
   useEffect(() => {
     const getSections = () =>
       shortcuts
-        .map((shortcut) => document.getElementById(shortcut.href.slice(1)))
+        .map((shortcut) => document.getElementById(getShortcutId(shortcut.href)))
         .filter((section): section is HTMLElement => section instanceof HTMLElement);
 
     const updateActiveSection = () => {
-      const activeLine = window.scrollY + window.innerHeight * 0.38;
-      const currentSection = getSections().reduce<HTMLElement | null>((current, section) => {
-        if (section.offsetTop <= activeLine) {
-          return section;
-        }
+      const sectionId = getActiveSectionId(getSections());
 
-        return current;
-      }, null);
-
-      if (currentSection?.id) {
-        setActiveId(currentSection.id);
+      if (sectionId) {
+        setActiveId((currentId) => (currentId === sectionId ? currentId : sectionId));
       }
     };
 
@@ -51,28 +65,31 @@ export function ShortcutRail() {
       const hasMatchingShortcut = shortcuts.some((shortcut) => shortcut.href === `#${hashId}`);
 
       if (hasMatchingShortcut) {
-        setActiveId(hashId);
+        setActiveId((currentId) => (currentId === hashId ? currentId : hashId));
+        queueActiveUpdate();
         return;
       }
 
-      updateActiveSection();
+      queueActiveUpdate();
     };
 
-    syncFromHash();
+    queueActiveUpdate();
     window.addEventListener("scroll", queueActiveUpdate, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
+    window.addEventListener("resize", queueActiveUpdate);
+    document.addEventListener("scroll", queueActiveUpdate, { passive: true });
     window.addEventListener("hashchange", syncFromHash);
 
     return () => {
       cancelAnimationFrame(animationFrame);
       window.removeEventListener("scroll", queueActiveUpdate);
-      window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("resize", queueActiveUpdate);
+      document.removeEventListener("scroll", queueActiveUpdate);
       window.removeEventListener("hashchange", syncFromHash);
     };
   }, []);
 
   const handleShortcutClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    const sectionId = href.replace("#", "");
+    const sectionId = getShortcutId(href);
     const section = document.getElementById(sectionId);
 
     if (!section) {

@@ -347,7 +347,6 @@ html {
 .terminal-window,
 .profile-card,
 .stat-card,
-.repo-list,
 .project-card,
 .experience-card,
 .contact-console {
@@ -908,43 +907,7 @@ html {
 
 .projects-layout {
   display: grid;
-  gap: 2.8rem;
-  grid-template-columns: minmax(16rem, 24rem) 1fr;
-}
-
-.repo-list {
-  position: sticky;
-  top: 2rem;
-  max-height: 36rem;
-  overflow: auto;
-  border-radius: 0.55rem;
-}
-
-.repo-list header,
-.repo-list a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 1.25rem;
-}
-
-.repo-list header span {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  padding: 0.25rem 0.7rem;
-  color: #8b95a7;
-}
-
-.repo-list a {
-  flex-direction: column;
-  align-items: flex-start;
-  color: var(--terminal-orange);
-}
-
-.repo-list small {
-  color: #6f7a8d;
+  gap: 1.5rem;
 }
 
 .project-label {
@@ -963,6 +926,17 @@ html {
 .project-card {
   border-radius: 0.55rem;
   padding: 1.5rem;
+}
+
+.project-image {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255, 99, 56, 0.16);
+  border-radius: 0.45rem;
+  object-fit: cover;
+  object-position: center;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .project-card h3 {
@@ -1166,14 +1140,8 @@ html {
     margin-left: 0;
   }
 
-  .projects-layout,
   .project-grid {
     grid-template-columns: 1fr;
-  }
-
-  .repo-list {
-    position: static;
-    max-height: none;
   }
 }
 

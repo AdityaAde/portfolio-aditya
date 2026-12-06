@@ -9,8 +9,6 @@ export function ExperienceSection() {
       <div className="timeline">
         {experiences.map((item) => (
           <article className="experience-card" key={`${item.company}-${item.period}`}>
-            <div className="timeline-marker" aria-hidden="true" />
-            <div className="timeline-date">cal {item.period}</div>
             <div className="commit-bar">
               <span className="commit-hash">{item.commit}</span>
               <span className="branch-pill">HEAD -&gt; {item.branch}</span>

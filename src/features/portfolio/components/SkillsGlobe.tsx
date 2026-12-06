@@ -1,8 +1,6 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import {
   SiAndroid,
   SiApple,
@@ -23,10 +21,8 @@ import {
   SiTypescript,
 } from "react-icons/si";
 import type { Skill } from "@/src/features/portfolio/data/portfolio";
-import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
-import type { Group } from "three";
-import { Vector3 } from "three";
+import { Euler, Vector3 } from "three";
 
 type SkillsGlobeProps = {
   skills: Skill[];
@@ -91,110 +87,92 @@ function createGlobeNodes(skills: Skill[]): GlobeNode[] {
   });
 }
 
-function SkillGlobeNode({ node }: { node: GlobeNode }) {
-  const anchorRef = useRef<Group>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const { camera } = useThree();
-  const worldPosition = useMemo(() => new Vector3(), []);
-  const cameraDirection = useMemo(() => new Vector3(), []);
-  const nodeDirection = useMemo(() => new Vector3(), []);
-  const Icon = skillIcons[node.name];
-
-  useFrame(() => {
-    if (!anchorRef.current || !labelRef.current) {
-      return;
-    }
-
-    anchorRef.current.getWorldPosition(worldPosition);
-    cameraDirection.copy(camera.position).normalize();
-
-    const facingCamera = nodeDirection.copy(worldPosition).normalize().dot(cameraDirection);
-    const isFrontFacing = facingCamera > -0.28;
-    const depthOpacity = Math.min(1, Math.max(0, (facingCamera + 0.28) / 0.62));
-
-    labelRef.current.style.opacity = isFrontFacing ? String(depthOpacity) : "0";
-    labelRef.current.style.pointerEvents = isFrontFacing ? "auto" : "none";
-    labelRef.current.style.transform = `scale(${isFrontFacing ? 0.92 + depthOpacity * 0.08 : 0.88})`;
-  });
-
-  return (
-    <group ref={anchorRef} position={node.position}>
-      <Html center occlude={false}>
-        <div
-          className="globe-skill-card"
-          ref={labelRef}
-          style={{ "--skill-accent": node.accent } as CSSProperties}
-        >
-          <span>{Icon ? <Icon aria-hidden="true" /> : node.shortName}</span>
-          <strong>{node.name}</strong>
-        </div>
-      </Html>
-    </group>
-  );
-}
-
-function GlobeScene({ skills }: SkillsGlobeProps) {
-  const groupRef = useRef<Group>(null);
-  const [isInteracting, setIsInteracting] = useState(false);
-  const nodes = useMemo(() => createGlobeNodes(skills), [skills]);
-
-  useFrame((_, delta) => {
-    if (!groupRef.current || isInteracting) {
-      return;
-    }
-
-    groupRef.current.rotation.y += delta * 0.18;
-    groupRef.current.rotation.x = Math.sin(Date.now() * 0.00025) * 0.08;
-  });
-
-  return (
-    <>
-      <ambientLight intensity={1.6} />
-      <pointLight color="#ff6338" intensity={14} position={[3, 3, 4]} />
-      <pointLight color="#3b82f6" intensity={8} position={[-4, -2, 3]} />
-
-      <group ref={groupRef}>
-        <mesh>
-          <sphereGeometry args={[2.08, 48, 48]} />
-          <meshStandardMaterial color="#141414" transparent opacity={0.16} wireframe />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.18, 0.012, 12, 140]} />
-          <meshBasicMaterial color="#ff6338" transparent opacity={0.36} />
-        </mesh>
-        <mesh rotation={[0.85, 0.3, 0.35]}>
-          <torusGeometry args={[2.18, 0.01, 12, 140]} />
-          <meshBasicMaterial color="#ff6338" transparent opacity={0.24} />
-        </mesh>
-        <mesh rotation={[-0.85, -0.3, 0.35]}>
-          <torusGeometry args={[2.18, 0.01, 12, 140]} />
-          <meshBasicMaterial color="#3b82f6" transparent opacity={0.18} />
-        </mesh>
-
-        {nodes.map((node) => (
-          <SkillGlobeNode node={node} key={node.name} />
-        ))}
-      </group>
-
-      <OrbitControls
-        autoRotate={false}
-        enableDamping
-        enablePan={false}
-        enableZoom={false}
-        rotateSpeed={0.55}
-        onEnd={() => setTimeout(() => setIsInteracting(false), 900)}
-        onStart={() => setIsInteracting(true)}
-      />
-    </>
-  );
-}
+const period = 24;
+const phases = Array.from({ length: 49 }, (_, i) => (i / 48) * Math.PI * 2);
+const timing = { dur: `${period}s`, repeatCount: "indefinite" } as const;
 
 export function SkillsGlobe({ skills }: SkillsGlobeProps) {
+  const sphere = useRef<SVGSVGElement>(null);
+  const [pitch, setPitch] = useState(0.15);
+  const [manualTime, setManualTime] = useState<number | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; pitch: number; time: number } | null>(null);
+  function finishDrag(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current?.id !== event.pointerId) return;
+    drag.current = null;
+    setManualTime(null);
+    sphere.current?.unpauseAnimations();
+  }
+  const nodes = useMemo(() => createGlobeNodes(skills).map((node) => {
+    const frames = phases.map((phase) => {
+      const point = new Vector3(...node.position).applyEuler(new Euler(pitch, phase, 0));
+      return {
+        position: `${(250 + point.x * 78).toFixed(2)} ${(250 - point.y * 78).toFixed(2)}`,
+        opacity: Math.max(0, Math.min(1, (point.z + 0.6) / 1.4)).toFixed(2),
+      };
+    });
+    return { ...node, frames };
+  }), [skills, pitch]);
+
   return (
-    <div className="skills-globe-stage">
-      <Canvas camera={{ position: [0, 0, 7.4], fov: 36 }} dpr={[1, 1.6]} gl={{ alpha: true, antialias: true }}>
-        <GlobeScene skills={skills} />
-      </Canvas>
+    <div className="skills-globe-stage"
+        onPointerDown={(event) => {
+          const svg = sphere.current;
+          if (!svg || drag.current || event.button !== 0) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          svg.pauseAnimations();
+          setManualTime(svg.getCurrentTime());
+          drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, pitch, time: svg.getCurrentTime() };
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current;
+          const svg = sphere.current;
+          if (!svg || !start || start.id !== event.pointerId) return;
+          const width = svg.getBoundingClientRect().width;
+          const time = start.time + (event.clientX - start.x) / width * period;
+          setPitch(Math.max(-1.4, Math.min(1.4, start.pitch + (event.clientY - start.y) / width * Math.PI)));
+          const phaseTime = ((time % period) + period) % period;
+          svg.setCurrentTime(phaseTime);
+          setManualTime(phaseTime);
+        }}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+    >
+      <svg ref={sphere} className="skills-sphere" width="500" height="500" viewBox="10 10 480 480"
+        role="img" aria-label={`Skills: ${skills.map(({ name }) => name).join(", ")}`}>
+        <g transform="translate(250 250)" fill="none" stroke="#ff6338" strokeOpacity=".28">
+          <circle r="166" fill="#1c1d1e" fillOpacity=".82" />
+          {[-0.75, -0.42, 0, 0.42, 0.75].map(y => (
+            <ellipse key={y} cy={166 * y * Math.cos(pitch)} rx={166 * Math.sqrt(1 - y * y)} ry={166 * Math.abs(Math.sin(pitch)) * Math.sqrt(1 - y * y)} />
+          ))}
+          {[0, 1, 2, 3, 4, 5].map(i => {
+            const scales = phases.map(phase => `${Math.cos(phase + i * Math.PI / 6).toFixed(3)} 1`);
+            return (
+              <circle key={i} r="166" transform={`scale(${manualTime === null ? scales[0] : Math.cos(manualTime / period * Math.PI * 2 + i * Math.PI / 6) + " 1"})`} vectorEffect="non-scaling-stroke">
+                {manualTime === null && <animateTransform attributeName="transform" type="scale" values={scales.join(";")} {...timing} />}
+              </circle>
+            );
+          })}
+        </g>
+        {nodes.map(({ name, accent, frames, shortName, position }) => {
+          const Icon = skillIcons[name];
+          const point = manualTime === null ? null : new Vector3(...position).applyEuler(new Euler(pitch, manualTime / period * Math.PI * 2, 0));
+          return (
+            <g key={name} data-skill={name} transform={`translate(${point ? (250 + point.x * 78) + " " + (250 - point.y * 78) : frames[0].position})`} opacity={point ? Math.max(0, Math.min(1, (point.z + 0.6) / 1.4)) : frames[0].opacity}>
+              {manualTime === null && <>
+                <animateTransform attributeName="transform" type="translate" values={frames.map(f => f.position).join(";")} {...timing} />
+                <animate attributeName="opacity" values={frames.map(f => f.opacity).join(";")} {...timing} />
+              </>}
+              <rect x="-17" y="-21" width="34" height="34" rx="4" fill="#202124" stroke={accent} />
+              {Icon ? <Icon x={-11} y={-15} size={22} color={accent} /> :
+                <text textAnchor="middle" fill={accent}>{shortName}</text>}
+              <text y="28" textAnchor="middle" fontSize="12" fontWeight="650" fill="#e2e5eb"
+                stroke="#202124" strokeWidth="3" paintOrder="stroke">{name}</text>
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }
